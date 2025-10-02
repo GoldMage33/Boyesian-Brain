@@ -1,0 +1,42 @@
+{
+  "tags": [
+    "bayesian-brain",
+    "prediction-error", 
+    "active-inference",
+    "free-energy",
+    "hierarchical-processing",
+    "attention",
+    "learning",
+    "memory",
+    "perception",
+    "consciousness",
+    "neural-networks",
+    "computational-neuroscience",
+    "cognitive-science",
+    "embodied-cognition",
+    "predictive-coding"
+  ],
+  "moods": [
+    "Energetic",
+    "Focused", 
+    "Curious",
+    "Contemplative",
+    "Frustrated",
+    "Excited",
+    "Calm",
+    "Confused",
+    "Inspired",
+    "Analytical",
+    "Creative",
+    "Reflective"
+  ],
+  "confidence_levels": [
+    "High",
+    "Medium", 
+    "Low"
+  ],
+  "auto_save_interval": 30000,
+  "window_geometry": "800x900",
+  "font_size": 10,
+  "theme": "default"
+}
