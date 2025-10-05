@@ -14,10 +14,14 @@ Bayesian Brain/
 ├── research/              # Research notes, papers, and citations
 ├── insights/              # Theoretical insights and hypotheses
 ├── data/                  # Analysis notebooks and visualizations
-│   ├── journal_analysis.ipynb
-│   ├── visualization_dashboard.ipynb
-│   ├── journal_gui.py     # Daily input GUI application
-│   ├── gui_config.json    # GUI configuration and settings
+│   ├── journal_analysis.ipynb          # Text analysis and sentiment tracking
+│   ├── visualization_dashboard.ipynb   # Interactive data visualization
+│   ├── realtime_analysis.ipynb        # Real-time Bayesian Brain experiments
+│   ├── journal_gui.py                 # Desktop GUI (tkinter-based)
+│   ├── simple_web_journal.py          # Basic web interface
+│   ├── integrated_journal.py          # Enhanced web GUI with real-time analysis
+│   ├── realtime_bayesian_brain.py     # Core Bayesian inference engine
+│   ├── gui_config.json               # GUI configuration and settings
 │   ├── exports/
 │   ├── visualizations/
 │   ├── models/
@@ -173,6 +177,14 @@ Use consistent tags for better analysis:
 - **👁️ Preview Mode**: See formatted markdown before saving
 - **📂 File Management**: Load existing entries, save, and clear functions
 - **🎨 User-Friendly**: Clean interface designed for daily use
+
+### 🧠 **NEW: Real-time Bayesian Analysis**
+- **Live Cognitive Modeling**: Your thoughts are analyzed in real-time as you type
+- **Belief Tracking**: Continuous updating of belief states based on your text
+- **Pattern Recognition**: Identifies Bayesian thinking patterns and complexity
+- **Predictive Insights**: Forecasts your cognitive trends and engagement levels
+- **Evidence Integration**: Converts your writing into evidence for belief updating
+- **Automatic Analysis Reports**: Each entry includes computational analysis of your thinking
 
 ## 📊 Analysis Notebooks
 

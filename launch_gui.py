@@ -32,16 +32,22 @@ def try_tkinter_gui():
         return False
 
 def launch_web_gui():
-    """Launch the web-based GUI."""
+    """Launch the web-based GUI with real-time analysis."""
     try:
         current_dir = Path(__file__).parent
         data_dir = current_dir / 'data'
         sys.path.insert(0, str(data_dir))
         
-        from simple_web_journal import main as web_main
-        
-        print("🧠 Starting Bayesian Brain Journal Web GUI...")
-        web_main()
+        # Try enhanced version with Bayesian analysis first
+        try:
+            from integrated_journal import main as integrated_main
+            print("🧠 Starting Enhanced Bayesian Brain Journal...")
+            integrated_main()
+        except ImportError:
+            # Fall back to simple version
+            from simple_web_journal import main as web_main
+            print("🧠 Starting Basic Web Journal...")
+            web_main()
         
     except Exception as e:
         print(f"Error starting web GUI: {e}")
