@@ -6,6 +6,29 @@ A comprehensive workspace for long-term journaling and analysis of Bayesian appr
 
 This journal system is designed to help track, analyze, and synthesize insights about Bayesian Brain theory over extended periods. It combines structured note-taking with powerful data analysis tools to identify patterns and evolution in your thinking.
 
+## ✨ Enhanced Features
+
+### 🔬 Advanced Bayesian Analysis
+- **Real-time Cognitive Modeling**: Live analysis of your thoughts as you write
+- **Comprehensive Mood Tracking**: 18+ mood states with lexicon-based sentiment analysis  
+- **Phrase Pattern Recognition**: Automatic detection of certainty, uncertainty, planning, and reflection patterns
+- **Endogenous Factor Monitoring**: Track energy levels, sleep quality, physical comfort, and social context
+- **Multi-dimensional Correlation**: Analyze relationships between time, location, activities, and cognitive states
+
+### 📊 Intelligent Data Processing
+- **Semantic Clustering**: Automatic categorization of topics (work, health, learning, emotions)
+- **Historical Trend Analysis**: Track cognitive and emotional patterns over time
+- **Prediction Accuracy Monitoring**: Evaluate how well your beliefs predict outcomes
+- **Interactive Visualizations**: Dynamic charts and analysis dashboards
+- **Comprehensive Export**: JSON, CSV, and detailed analytical reports
+
+### 💻 Enhanced User Experience
+- **Intuitive Web Interface**: Real-time analysis feedback as you type
+- **Multi-modal Input**: Structured forms, sliders, dropdowns, and free-text areas
+- **Cross-platform Compatibility**: Works on any device with a web browser
+- **Automatic Data Persistence**: Your insights are safely stored and tracked over time
+- **Professional Templates**: Structured formats for consistent data collection
+
 ## 📁 Project Structure
 
 ```

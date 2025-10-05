@@ -66,9 +66,11 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
             pass
         
         return {
-            'tags': ['bayesian-brain', 'prediction-error', 'active-inference', 'free-energy'],
-            'moods': ['Energetic', 'Focused', 'Curious', 'Contemplative'],
-            'confidence_levels': ['High', 'Medium', 'Low']
+            'tags': ['bayesian-brain', 'prediction-error', 'active-inference', 'free-energy', 'mood-tracking', 'endogenous-factors'],
+            'moods': ['Happy', 'Excited', 'Optimistic', 'Confident', 'Peaceful', 'Energetic', 'Focused', 'Curious', 'Contemplative', 'Calm', 'Okay', 'Tired', 'Confused', 'Worried', 'Anxious', 'Frustrated', 'Sad', 'Overwhelmed'],
+            'confidence_levels': ['High', 'Medium', 'Low'],
+            'energy_levels': list(range(1, 11)),
+            'phrase_patterns': ['certainty', 'uncertainty', 'temporal', 'cognitive', 'planning', 'reflection']
         }
     
     def do_GET(self):
@@ -146,40 +148,82 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps(error_response).encode('utf-8'))
     
     def analyze_text_with_brain(self, text):
-        """Analyze text content using Bayesian Brain."""
+        """Enhanced text analysis using comprehensive Bayesian Brain analysis."""
         if not self.analysis_enabled or not self.brain:
             return {'analysis_enabled': False}
         
-        # Simple text analysis metrics
-        word_count = len(text.split())
-        char_count = len(text)
+        # Use comprehensive analysis from enhanced Bayesian Brain
+        analysis = self.brain.analyze_text_comprehensive(text)
         
-        # Calculate evidence based on text characteristics
-        if word_count > 0:
-            # Complexity measure (characters per word)
-            complexity = char_count / word_count
+        # Calculate evidence based on comprehensive analysis
+        if len(text.split()) > 0:
+            # Base evidence from mood score
+            mood_score = analysis['mood_score']
+            base_evidence = 0.5 + (mood_score * 0.3)  # Scale mood to influence evidence
             
-            # Engagement measure (presence of question marks, exclamation points)
+            # Adjust based on phrase patterns
+            pattern_adjustment = 0.0
+            phrases = analysis['phrases']
+            
+            if 'certainty' in phrases:
+                pattern_adjustment += 0.15
+            if 'uncertainty' in phrases:
+                pattern_adjustment -= 0.15
+            if 'planning' in phrases:
+                pattern_adjustment += 0.1
+            if 'reflection' in phrases:
+                pattern_adjustment += 0.1
+            if 'cognitive' in phrases:
+                pattern_adjustment += 0.05
+            
+            # Adjust based on endogenous factors
+            endogenous = analysis['endogenous']
+            
+            # Time of day influence
+            hour = endogenous['time_of_day']
+            if 9 <= hour <= 11 or 14 <= hour <= 16:  # Peak cognitive hours
+                pattern_adjustment += 0.05
+            elif hour < 6 or hour > 22:  # Late/early hours
+                pattern_adjustment -= 0.1
+            
+            # Energy and physical state
+            if endogenous.get('energy_level', 0) > 0:
+                pattern_adjustment += 0.1
+            if endogenous.get('physical_state', 0) > 0:
+                pattern_adjustment += 0.05
+            
+            # Text complexity factors
+            complexity_ratio = endogenous.get('capitalization_ratio', 0)
+            if complexity_ratio > 0.1:  # High caps might indicate strong emotion
+                pattern_adjustment += 0.05
+            
+            questions = endogenous.get('question_marks', 0)
+            if questions > 2:  # Many questions = uncertainty
+                pattern_adjustment -= 0.1
+            
+            # Semantic clustering influence
+            semantic_patterns = analysis['patterns']
+            if semantic_patterns:
+                # More diverse topics might indicate deeper thinking
+                topic_diversity = len(semantic_patterns)
+                pattern_adjustment += min(0.1, topic_diversity * 0.02)
+            
+            # Final evidence calculation
+            evidence = base_evidence + pattern_adjustment
+            evidence = max(0.1, min(0.9, evidence))  # Clamp to reasonable range
+            
+            # Calculate basic text metrics for display
+            word_count = len(text.split())
+            char_count = len(text)
+            complexity = char_count / max(word_count, 1)
             engagement_chars = text.count('?') + text.count('!') + text.count(':')
             engagement = min(1.0, engagement_chars / max(1, word_count / 10))
-            
-            # Bayesian keywords (terms related to Bayesian thinking)
-            bayesian_terms = ['predict', 'believe', 'evidence', 'update', 'prior', 'likelihood', 
-                            'hypothesis', 'uncertain', 'probable', 'infer', 'expect']
-            bayesian_score = sum(1 for term in bayesian_terms if term.lower() in text.lower())
-            bayesian_score = min(1.0, bayesian_score / 5.0)  # Normalize
-            
-            # Combine metrics into evidence
-            evidence = (complexity / 10.0 + engagement + bayesian_score) / 3.0
-            evidence = max(0.1, min(0.9, evidence))  # Clamp to reasonable range
             
             # Add evidence to brain
             self.brain.add_evidence(evidence, context={
                 'text_length': len(text),
-                'word_count': word_count,
-                'complexity': complexity,
-                'engagement': engagement,
-                'bayesian_score': bayesian_score
+                'analysis_data': analysis,
+                'comprehensive_analysis': True
             })
             
             # Get current brain state
@@ -191,11 +235,17 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
                 'current_belief': brain_state['current_belief'],
                 'prediction': brain_state['prediction'],
                 'total_updates': brain_state['total_updates'],
+                'comprehensive_analysis': {
+                    'mood_score': analysis['mood_score'],
+                    'phrases_detected': analysis['phrases'],
+                    'endogenous_factors': analysis['endogenous'],
+                    'semantic_patterns': analysis['patterns']
+                },
                 'text_metrics': {
                     'word_count': word_count,
                     'complexity': complexity,
                     'engagement': engagement,
-                    'bayesian_score': bayesian_score
+                    'mood_influence': mood_score
                 }
             }
         else:
@@ -291,9 +341,16 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
             content += "\n"
         
         content += "---\n"
-        content += f"**Tags:** {data.get('tags', '')}\n"
-        content += f"**Mood/Energy:** {data.get('mood', '')}\n"
+        content += "## Metadata\n"
+        content += f"**Mood:** {data.get('mood', '')}\n"
+        content += f"**Energy Level:** {data.get('energy_level', '')}/10\n"
+        content += f"**Sleep Quality:** {data.get('sleep_quality', '')}/10\n"
+        content += f"**Physical Comfort:** {data.get('physical_comfort', '')}\n"
+        content += f"**Social Context:** {data.get('social_context', '')}\n"
+        content += f"**Location:** {data.get('location', '')}\n"
+        content += f"**Recent Activities:** {data.get('recent_activities', '')}\n"
         content += f"**Confidence Level:** {data.get('confidence', '')}\n"
+        content += f"**Tags:** {data.get('tags', '')}\n"
         content += "**Related Entries:** \n"
         
         return content
@@ -348,8 +405,20 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
                 section_content = []
             elif line.startswith('**Tags:**'):
                 data['tags'] = line.replace('**Tags:**', '').strip()
-            elif line.startswith('**Mood/Energy:**'):
-                data['mood'] = line.replace('**Mood/Energy:**', '').strip()
+            elif line.startswith('**Mood:**'):
+                data['mood'] = line.replace('**Mood:**', '').strip()
+            elif line.startswith('**Energy Level:**'):
+                data['energy_level'] = line.replace('**Energy Level:**', '').replace('/10', '').strip()
+            elif line.startswith('**Sleep Quality:**'):
+                data['sleep_quality'] = line.replace('**Sleep Quality:**', '').replace('/10', '').strip()
+            elif line.startswith('**Physical Comfort:**'):
+                data['physical_comfort'] = line.replace('**Physical Comfort:**', '').strip()
+            elif line.startswith('**Social Context:**'):
+                data['social_context'] = line.replace('**Social Context:**', '').strip()
+            elif line.startswith('**Location:**'):
+                data['location'] = line.replace('**Location:**', '').strip()
+            elif line.startswith('**Recent Activities:**'):
+                data['recent_activities'] = line.replace('**Recent Activities:**', '').strip()
             elif line.startswith('**Confidence Level:**'):
                 data['confidence'] = line.replace('**Confidence Level:**', '').strip()
             elif current_section and not line.startswith('#') and not line.startswith('**') and not line.startswith('---'):
@@ -569,14 +638,22 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
             <input type="date" id="date" name="date" value="{date_str}">
         </div>
         
+        <!-- Enhanced Mood & State Assessment -->
         <div class="form-group">
+            <label><strong>Cognitive & Emotional State</strong></label>
             <div class="metadata-row">
                 <div>
-                    <label for="mood">Mood/Energy:</label>
+                    <label for="mood">Current Mood:</label>
                     <select id="mood" name="mood">
                         <option value="">Select mood...</option>
                         {mood_options}
                     </select>
+                </div>
+                <div>
+                    <label for="energy_level">Energy Level (1-10):</label>
+                    <input type="range" id="energy_level" name="energy_level" min="1" max="10" value="{entry_data.get('energy_level', '5')}" 
+                           oninput="this.nextElementSibling.value = this.value">
+                    <output>{entry_data.get('energy_level', '5')}</output>
                 </div>
                 <div>
                     <label for="confidence">Confidence:</label>
@@ -585,9 +662,57 @@ class IntegratedJournalHandler(http.server.SimpleHTTPRequestHandler):
                         {confidence_options}
                     </select>
                 </div>
+            </div>
+        </div>
+        
+        <!-- Endogenous Factors -->
+        <div class="form-group">
+            <label><strong>Endogenous Circumstances</strong></label>
+            <div class="metadata-row">
+                <div>
+                    <label for="sleep_quality">Sleep Quality (1-10):</label>
+                    <input type="range" id="sleep_quality" name="sleep_quality" min="1" max="10" value="{entry_data.get('sleep_quality', '5')}"
+                           oninput="this.nextElementSibling.value = this.value">
+                    <output>{entry_data.get('sleep_quality', '5')}</output>
+                </div>
+                <div>
+                    <label for="physical_comfort">Physical Comfort:</label>
+                    <select id="physical_comfort" name="physical_comfort">
+                        <option value="">Select...</option>
+                        <option value="Very comfortable">Very comfortable</option>
+                        <option value="Comfortable">Comfortable</option>
+                        <option value="Neutral">Neutral</option>
+                        <option value="Uncomfortable">Uncomfortable</option>
+                        <option value="Very uncomfortable">Very uncomfortable</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="social_context">Social Context:</label>
+                    <select id="social_context" name="social_context">
+                        <option value="">Select...</option>
+                        <option value="Alone - focused">Alone - focused</option>
+                        <option value="Alone - isolated">Alone - isolated</option>
+                        <option value="With others - energized">With others - energized</option>
+                        <option value="With others - drained">With others - drained</option>
+                        <option value="After social interaction">After social interaction</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <div class="metadata-row">
                 <div>
                     <label for="tags">Tags:</label>
-                    <input type="text" id="tags" name="tags" placeholder="#bayesian-brain #learning" value="{entry_data.get('tags', '')}">
+                    <input type="text" id="tags" name="tags" placeholder="#bayesian-brain #learning #mood-tracking" value="{entry_data.get('tags', '')}">
+                </div>
+                <div>
+                    <label for="location">Location/Environment:</label>
+                    <input type="text" id="location" name="location" placeholder="Home office, coffee shop, etc." value="{entry_data.get('location', '')}">
+                </div>
+                <div>
+                    <label for="recent_activities">Recent Activities:</label>
+                    <input type="text" id="recent_activities" name="recent_activities" placeholder="What did you do in the last 2 hours?" value="{entry_data.get('recent_activities', '')}">
                 </div>
             </div>
             <div style="margin-top: 10px;">

@@ -10,8 +10,9 @@ import numpy as np
 import time
 import threading
 import queue
+import re
 from datetime import datetime
-from collections import deque
+from collections import deque, defaultdict, Counter
 import json
 import math
 
@@ -46,6 +47,12 @@ class BayesianBrain:
         self.belief_history = deque(maxlen=memory_length)
         self.prediction_accuracy = deque(maxlen=memory_length)
         
+        # Enhanced data tracking
+        self.phrase_patterns = defaultdict(list)  # Track recurring phrases
+        self.mood_indicators = defaultdict(float)  # Mood-related words and scores
+        self.endogenous_factors = defaultdict(list)  # Time, context, physiological
+        self.semantic_clusters = defaultdict(list)  # Grouped concepts
+        
         # Real-time processing
         self.evidence_queue = queue.Queue()
         self.is_running = False
@@ -55,6 +62,10 @@ class BayesianBrain:
         self.total_updates = 0
         self.correct_predictions = 0
         self.start_time = None
+        
+        # Initialize enhanced analyzers
+        self._setup_mood_lexicon()
+        self._setup_phrase_patterns()
         
     def start_realtime_processing(self):
         """Start the real-time evidence processing thread."""
@@ -88,6 +99,146 @@ class BayesianBrain:
             'context': context
         }
         self.evidence_queue.put(evidence_packet)
+    
+    def _setup_mood_lexicon(self):
+        """Initialize mood detection lexicon."""
+        self.mood_lexicon = {
+            # Positive emotions
+            'happy': 0.8, 'joy': 0.9, 'excited': 0.85, 'optimistic': 0.7,
+            'confident': 0.75, 'peaceful': 0.6, 'grateful': 0.8, 'energetic': 0.7,
+            'motivated': 0.75, 'content': 0.6, 'satisfied': 0.65, 'proud': 0.7,
+            
+            # Negative emotions
+            'sad': -0.7, 'angry': -0.8, 'frustrated': -0.75, 'anxious': -0.8,
+            'worried': -0.7, 'stressed': -0.85, 'depressed': -0.9, 'tired': -0.6,
+            'overwhelmed': -0.8, 'confused': -0.5, 'disappointed': -0.7,
+            
+            # Neutral/transitional
+            'okay': 0.0, 'fine': 0.1, 'normal': 0.0, 'calm': 0.3, 'focused': 0.4,
+            'thoughtful': 0.2, 'reflective': 0.1, 'curious': 0.3
+        }
+    
+    def _setup_phrase_patterns(self):
+        """Initialize common phrase pattern recognition."""
+        self.phrase_patterns_dict = {
+            'certainty': [r'i know', r'definitely', r'certainly', r'obviously', r'clearly'],
+            'uncertainty': [r'maybe', r'perhaps', r'not sure', r'i think', r'possibly'],
+            'temporal': [r'today', r'yesterday', r'tomorrow', r'this week', r'recently'],
+            'cognitive': [r'i believe', r'i feel', r'i understand', r'i realize', r'i notice'],
+            'planning': [r'will do', r'going to', r'plan to', r'intend to', r'want to'],
+            'reflection': [r'looking back', r'in retrospect', r'i learned', r'realized']
+        }
+    
+    def analyze_text_comprehensive(self, text):
+        """
+        Comprehensive text analysis including mood, phrases, and context.
+        
+        Args:
+            text: Input text to analyze
+            
+        Returns:
+            dict: Analysis results with mood, phrases, patterns
+        """
+        if not text:
+            return {'mood_score': 0.0, 'phrases': [], 'patterns': {}, 'endogenous': {}}
+        
+        text_lower = text.lower()
+        
+        # Mood analysis
+        mood_score = self._analyze_mood(text_lower)
+        
+        # Phrase pattern analysis
+        phrase_patterns = self._analyze_phrases(text_lower)
+        
+        # Endogenous factors
+        endogenous_factors = self._analyze_endogenous_factors(text_lower)
+        
+        # Semantic analysis
+        semantic_info = self._analyze_semantics(text_lower)
+        
+        # Store in memory
+        timestamp = datetime.now()
+        self.mood_indicators[timestamp] = mood_score
+        self.phrase_patterns[timestamp].extend(phrase_patterns)
+        self.endogenous_factors[timestamp] = endogenous_factors
+        
+        return {
+            'mood_score': mood_score,
+            'phrases': phrase_patterns,
+            'patterns': semantic_info,
+            'endogenous': endogenous_factors,
+            'timestamp': timestamp
+        }
+    
+    def _analyze_mood(self, text):
+        """Analyze mood from text using lexicon approach."""
+        words = re.findall(r'\b\w+\b', text)
+        mood_scores = []
+        
+        for word in words:
+            if word in self.mood_lexicon:
+                mood_scores.append(self.mood_lexicon[word])
+        
+        if mood_scores:
+            return np.mean(mood_scores)
+        return 0.0
+    
+    def _analyze_phrases(self, text):
+        """Extract and categorize phrase patterns."""
+        found_patterns = []
+        
+        for category, patterns in self.phrase_patterns_dict.items():
+            for pattern in patterns:
+                if re.search(pattern, text):
+                    found_patterns.append(category)
+                    break
+        
+        return found_patterns
+    
+    def _analyze_endogenous_factors(self, text):
+        """Analyze endogenous circumstances from text."""
+        now = datetime.now()
+        
+        factors = {
+            'time_of_day': now.hour,
+            'day_of_week': now.weekday(),
+            'text_length': len(text),
+            'sentence_count': len(re.split(r'[.!?]+', text)),
+            'question_marks': text.count('?'),
+            'exclamation_marks': text.count('!'),
+            'capitalization_ratio': sum(1 for c in text if c.isupper()) / max(len(text), 1)
+        }
+        
+        # Sleep/energy indicators
+        sleep_words = ['tired', 'sleepy', 'exhausted', 'energetic', 'awake', 'alert']
+        factors['energy_level'] = sum(1 for word in sleep_words if word in text)
+        
+        # Physical state indicators
+        physical_words = ['hungry', 'full', 'thirsty', 'cold', 'warm', 'comfortable']
+        factors['physical_state'] = sum(1 for word in physical_words if word in text)
+        
+        return factors
+    
+    def _analyze_semantics(self, text):
+        """Basic semantic clustering of concepts."""
+        # Simple keyword clustering
+        clusters = {
+            'work': ['work', 'job', 'career', 'project', 'meeting', 'deadline'],
+            'personal': ['family', 'friend', 'relationship', 'home', 'personal'],
+            'health': ['health', 'exercise', 'diet', 'sleep', 'doctor', 'medical'],
+            'learning': ['learn', 'study', 'read', 'research', 'understand', 'knowledge'],
+            'emotion': ['feel', 'emotion', 'mood', 'happy', 'sad', 'angry', 'love']
+        }
+        
+        found_clusters = {}
+        words = re.findall(r'\b\w+\b', text)
+        
+        for cluster_name, keywords in clusters.items():
+            matches = sum(1 for word in words if word in keywords)
+            if matches > 0:
+                found_clusters[cluster_name] = matches
+        
+        return found_clusters
     
     def _process_evidence_stream(self):
         """Internal method to process evidence in real-time."""
